@@ -21,3 +21,5 @@ target
 #.idea/
 *.sqlite3
 *.lock
+**/.gitignored
+**/javascript/dist/*

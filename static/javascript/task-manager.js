@@ -1,4 +1,5 @@
-function taskApp() {
+import { apiDelete, apiGet, apiPatch, apiPost } from "./libs/api-utils";
+export function taskApp() {
     return {
         isAuthenticated: Alpine.$persist(false),
         email: '',
@@ -16,7 +17,7 @@ function taskApp() {
         },
 
         async checkSession() {
-            let res = await fetch(window.AppConfig.urls.get_current_user);
+            let res = await apiGet(window.AppConfig.urls.get_current_user);
             if (res.ok) {
                 let data = await res.json();
                 this.userEmail = data.email;
@@ -29,20 +30,13 @@ function taskApp() {
 
         async sendOtp() {
             if (!this.email) return;
-            await fetch(window.AppConfig.urls.send_otp, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: this.email })
-            });
+            await apiPost(window.AppConfig.urls.send_otp, { email: this.email });
             this.otpSent = true;
         },
 
         async verifyOtp() {
-            let res = await fetch(window.AppConfig.urls.verify_otp, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: this.email, code: this.otpCode })
-            });
+            const payload = { email: this.email, code: this.otpCode }
+            let res = await apiPost(window.AppConfig.urls.verify_otp, payload);
             if (res.ok) {
                 let data = await res.json();
                 this.isAuthenticated = true;
@@ -56,7 +50,7 @@ function taskApp() {
 
         async logout() {
             try {
-                await fetch(window.AppConfig.urls.logout, { method: 'GET' });
+                await apiGet(window.AppConfig.urls.logout);
             } catch (e) {
                 console.error("Logout request failed:", e);
             }
@@ -70,7 +64,7 @@ function taskApp() {
         },
 
         async fetchTasks() {
-            let res = await fetch(window.AppConfig.urls.list_tasks);
+            let res = await apiGet(window.AppConfig.urls.list_tasks);
             this.tasks = await res.json();
         },
 
@@ -81,29 +75,25 @@ function taskApp() {
 
         async createTask() {
             if (!this.newTaskTitle.trim()) return;
-            await fetch(window.AppConfig.urls.create_task, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ title: this.newTaskTitle })
-            });
+            await apiPost(window.AppConfig.urls.create_task, { title: this.newTaskTitle });
             this.newTaskTitle = '';
             await this.fetchTasks();
         },
 
         async updateTaskStatus(id, status) {
             const targetUrl = window.AppConfig.urls.update_task.replace("__ID__", encodeURIComponent(id));
-            await fetch(targetUrl, {
-                method: 'PATCH', 
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status })
-            });
+            await apiPatch(targetUrl,{ status });
             await this.fetchTasks();
         },
 
         async deleteTask(id) {
             const targetUrl = window.AppConfig.urls.delete_task.replace("__ID__", encodeURIComponent(id));
-            await fetch(targetUrl, { method: 'DELETE' });
+            await apiDelete(targetUrl);
             await this.fetchTasks();
         }
     }
 }
+
+document.addEventListener('alpine:init', () => {
+    window.Alpine.data('taskApp', taskApp);
+});

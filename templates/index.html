@@ -1,9 +1,5 @@
 {% extends "base.html" %}
 
-{% block head_assets %}
-    <script  src="/static/javascript/task-manager.js"></script>
-{% endblock %}
-
 {% block content %}
     <div x-data="taskApp()" class="container mx-auto max-w-2xl p-6 h-full">
 
@@ -65,4 +61,8 @@
         </div>
         </template>
     </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script  src="/static/javascript/dist/task-manager.bundle.js"></script>
 {% endblock %}

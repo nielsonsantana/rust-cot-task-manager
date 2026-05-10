@@ -108,7 +108,7 @@ impl App for TaskManagerApp {
 
     fn static_files(&self) -> Vec<StaticFile> {
         static_files!(
-            "javascript/task-manager.js"
+            "javascript/dist/task-manager.bundle.js",
         )
     }
 }
