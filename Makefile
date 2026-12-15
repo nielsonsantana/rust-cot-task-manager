@@ -1,12 +1,5 @@
 MAKEFLAGS += --no-print-directory
 
-help:
-	@echo "Available commands:"
-	@echo "  make install    - Download binaries"
-	@echo "  make dev        - Run all JS/CSS watchers in parallel"
-	@echo "  make build-prod - Minify all JS/CSS files"
-	@echo "  Targets found:  $(MODULES)"
-
 # Variables
 TAILWINDCSS_VERSION = v4.2.2
 ESBUILD_VERSION = 0.28.0
@@ -37,7 +30,14 @@ TAILWIND_BINARY = $(BIN_DIR)/tailwindcss
 ESBUILD_BINARY = $(BIN_DIR)/esbuild
 
 # Targets that aren't actual files
-# .PHONY: all dev build-prod install help
+.PHONY: all dev build-prod install help
+
+help:
+	@echo "Available commands:"
+	@echo "  make install    - Download binaries"
+	@echo "  make dev        - Run all JS/CSS watchers in parallel"
+	@echo "  make build-prod - Minify all JS/CSS files"
+	@echo "  Targets found:  $(MODULES)"
 
 # Install needed binaries
 install:
@@ -45,7 +45,7 @@ install:
 	@mkdir -p $(BIN_DIR)
 	curl -sL $(BINARY_URL) -o $(TAILWIND_BINARY)
 	@chmod +x $(TAILWIND_BINARY)
-	@echo "📥 Downloading esbuild CSS $(ESBUILD_VERSION)..."
+	@echo "📥 Downloading esbuild $(ESBUILD_VERSION)..."
 	curl -sL $(ESBUILD_BINARY_URL) | tar -xz -C $(BIN_DIR) package/bin/esbuild --strip-components=2
 	@chmod +x $(ESBUILD_BINARY)
 	@echo "✅ Esbuild and Tailwind installed and executable."
@@ -58,25 +58,19 @@ endef
 # Scans for all variables starting with 'bundle-'
 ALL_BUNDLES   = $(filter bundle-%, $(.VARIABLES))
 
-# Generate target names (e.g watch-bundle-task-manager.js)
-WATCH_TARGETS = $(addprefix watch-,$(ALL_BUNDLES))
-BUILD_TARGETS = $(addprefix build-,$(ALL_BUNDLES))
+watch-bundle-task-manager.js:
+	@$(call bundle-task-manager.js,--watch=forever)
 
-# Generic Pattern: Development (Watch)
-watch-%:
-	@$(call $*,--watch=forever)
-
-# Generic Pattern: Production (Build)
-build-%:
-	@$(call $*,--minify)
+build-bundle-task-manager.js:
+	@$(call bundle-task-manager.js,--minify)
 
 # Parallel Development Task
 dev:
 	@echo "🚀 Starting parallel watchers..."
-	@$(MAKE) -j $(WATCH_TARGETS)
+	@$(MAKE) -j watch-bundle-task-manager.js
 
 # Production Build Task
 build-prod:
 	@echo "📦 Building minified production files..."
-	@$(MAKE) -j $(BUILD_TARGETS)
+	@$(MAKE) -j build-bundle-task-manager.js
 	@echo "✅ Build complete!"
